@@ -1,0 +1,46 @@
+image: python:3.11
+
+stages:
+  - test
+  - build
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+
+# --------------------
+# TEST STAGE
+# --------------------
+test:
+  stage: test
+  script:
+    - python manage.py migrate
+    - python manage.py check
+  only:
+    - main
+    - merge_requests
+
+# --------------------
+# BUILD STAGE
+# --------------------
+build:
+  stage: build
+  script:
+    - python manage.py collectstatic --noinput || true
+    - mkdir build
+    - cp -r manage.py gurubesarmengajar dashboard requirements.txt build/
+    - zip -r django_build.zip build
+  artifacts:
+    paths:
+      - django_build.zip
+    expire_in: 1 week
+  only:
+    - main
