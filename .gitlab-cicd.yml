@@ -25,7 +25,7 @@ test:
     - python manage.py migrate
     - python manage.py check
   only:
-    - main
+    - staging
     - merge_requests
 
 # --------------------
@@ -43,4 +43,4 @@ build:
       - django_build.zip
     expire_in: 1 week
   only:
-    - main
+    - staging
